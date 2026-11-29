@@ -1,0 +1,9 @@
+venv/
+src.egg-info/
+__pycache__/
+.vscode/
+.ipynb_checkpoints/
+*.pt
+Thumbs.db
+Notebook/Data/
+Data/
