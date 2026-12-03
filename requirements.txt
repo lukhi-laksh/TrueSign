@@ -17,5 +17,6 @@ albumentations
 python-multipart
 google-cloud-storage
 apache-airflow == 2.4.3
+boto3
 
 -e .
