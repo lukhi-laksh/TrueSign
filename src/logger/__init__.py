@@ -3,14 +3,17 @@ import os
 
 from datetime import datetime
 
-LOF_FILE_NAME = f"{datetime.now().strftime('%d_%m_%y_%h_%m_%s')}.log"
-os.makedirs(os.path.join(os.getcwd(), "logs"), exist_ok=True)
+lof_file_name = f"{datetime.now().strftime('%d_%m_%Y_%H_%M_%S')}.log"
 
-logs_dir_path = os.path.join(os.getcwd(), "logs")
-log_file_path = os.path.join(logs_dir_path, LOF_FILE_NAME)
+os.makedirs(os.path.join(os.getcwd, "logs"), exist_ok=True)
+
+logs_dir_path = os.path.join(os.getcwd, 'logs')
+
+LOG_FILE_PATH = os.path.join(logs_dir_path, lof_file_name)
+
 
 logging.basicConfig(
-    filename=log_file_path,
-    formet="[%(asctime)s] %(name)s - %(levelname)s - %(message)s",
+    filename=LOG_FILE_PATH,
+    format="[%(asctime)s] %(name)s - %(levelname)s - %(message)s",
     level=logging.info
 )
