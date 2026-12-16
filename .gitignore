@@ -1,3 +1,4 @@
 Notebook/Data
 Notebook/.ipynb_checkpoints
 venv
+.env

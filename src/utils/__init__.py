@@ -4,6 +4,7 @@ import dill
 from exception import CustomException
 import sys
 import base64
+import yaml
 
 def save_object(file_path:str, obj: object) -> None:
     logging.info("Entered The Save_object method of Utils")
@@ -22,7 +23,7 @@ def load_object(file_path: str) -> object:
             obj = dill.load(file_obj)
         logging.info("Exited the load object method of Utils")
         return obj
-    except CustomException as e:
+    except Exception as e:
         raise CustomException(e, sys) from e
 
 
@@ -33,5 +34,13 @@ def image_to_base64(image):
             my_string = base64.b64encode(img_file.read())
         logging.info("Exited the Image to base64 Method of Utils")
         return my_string
-    except CustomException as e:
+    except Exception as e:
+        raise CustomException(e, sys) from e
+
+
+def read_ymal_file(file_path: str) -> dict:
+    try:
+        with open(file_path, 'rb') as ymal_file:
+            return yaml.safe_load(ymal_file)
+    except Exception as e:
         raise CustomException(e, sys) from e

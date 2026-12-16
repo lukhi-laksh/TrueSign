@@ -1,1 +1,7 @@
 -e .
+numpy
+pandas
+boto3
+scikit-learn
+dill
+yaml
