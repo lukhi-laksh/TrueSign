@@ -1,0 +1,3 @@
+data_injection_config:
+  zip_file_name: dataset.zip 
+  bucket-name: truesign
