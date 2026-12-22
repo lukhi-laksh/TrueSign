@@ -8,3 +8,8 @@ ARTIFACTS_DIR = os.path.join("artifacts", TIMESTAMP)
 use_cuda = torch.cuda.is_available()
 DEVICE = torch.device('cuda:0' if use_cuda else 'cpu')
 DATA_INGESTION_ARTIFACTS_DIR = 'DataInjectionArtifacts'
+
+DATA_TRANSFORMATION_ARTIFACTS_DIR = 'DataTransformationArtifacts'
+DATA_TRANSFORMATION_TRAIN_FILE_NAME = "train_transformed.pkl"
+DATA_TRANSFORMATION_VALID_FILE_NAME = "valid_transformed.pkl"
+DATA_TRANSFORMATION_TEST_FILE_NAME = "test_transformed.pkl"

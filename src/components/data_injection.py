@@ -48,10 +48,10 @@ class DataInjection:
             os.remove(os.path.join(self.data_injection_config.DATA_INGESTION_ARTIFACTS_DIR,
                                    self.data_injection_config.ZIP_FILE_NAME))
 
-            data_injection_artifacts = DataInjectionArtifacts(
+            data_injection_artifacts = DataInjestionArtifacts(
                 dataset_path = self.data_injection_config.DATA_INGESTION_ARTIFACTS_DIR)
 
-            logging.info("Data Injection Artifacts:", {data_injection_artifacts})
+            logging.info(f"Data Injection Artifacts: {data_injection_artifacts}")
 
             logging.info("Exited the Initiate data injection method of DataInjection Class")
             return data_injection_artifacts
