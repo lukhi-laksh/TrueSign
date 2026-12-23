@@ -1,0 +1,13 @@
+venv
+.env
+.git
+.gitignore
+.dockerignore
+dockerfile
+artifacts
+logs
+Notebook
+src.egg-info
+input.jpg
+**/__pycache__
+**/*.pyc

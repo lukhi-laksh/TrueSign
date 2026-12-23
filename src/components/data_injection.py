@@ -49,7 +49,7 @@ class DataInjection:
                                    self.data_injection_config.ZIP_FILE_NAME))
 
             data_injection_artifacts = DataInjestionArtifacts(
-                dataset_path = self.data_injection_config.DATA_INGESTION_ARTIFACTS_DIR)
+                dataset_path = os.path.join(self.data_injection_config.DATA_INGESTION_ARTIFACTS_DIR, "Data"))
 
             logging.info(f"Data Injection Artifacts: {data_injection_artifacts}")
 

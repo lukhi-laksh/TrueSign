@@ -4,4 +4,9 @@ pandas
 boto3
 scikit-learn
 dill
-yaml
+PyYAML
+tqdm
+fastapi
+uvicorn
+python-multipart
+python-dotenv

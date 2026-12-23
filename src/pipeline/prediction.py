@@ -1,0 +1,101 @@
+import sys
+from PIL import Image
+from src.constants import *
+from src.logger import logging
+from torchvision import transforms
+from src.exception import CustomException
+from src.utils.main_utils import read_yaml_file
+from src.configurations.tigris_syncer import TigrisSync
+
+class PredictionPipeline:
+
+    def __init__(self):
+        self.tigris = TigrisSync()
+        self.config = read_yaml_file(CONFIG_PATH)
+        self.img_size = self.config['data_transformation_config']['img_size']
+
+    def image_loader(self, image_bytes):
+        logging.info("Entered the image_loader method of PredictionPipeline class")
+        try:
+            logging.info("load byte image and save it to local")
+            input_image = self.config['prediction_pipeline_config']['input_image']
+            with open(input_image, 'wb') as image:
+                image.write(image_bytes)
+                image.close()
+            path = os.path.join(os.getcwd(), input_image)
+            image = Image.open(path)
+            logging.info(f"Returns the saved image: {image}")
+            logging.info("Exited the image_loader method of PredictionPipeline class")
+            return image
+        except Exception as e:
+            raise CustomException(e, sys) from e
+
+    def get_model_from_tigris(self) -> str:
+        logging.info("Entered the get_model_from_tigris method of PredictionPipeline class")
+        try:
+            os.makedirs("artifacts/PredictModel", exist_ok=True)
+            predict_model_path = os.path.join(os.getcwd(), "artifacts", "PredictModel")
+            best_model_path = os.path.join(predict_model_path, self.config['prediction_pipeline_config']["model_name"])
+
+            if os.path.isfile(best_model_path):
+                logging.info("Model already downloaded, so using the local model")
+            else:
+                logging.info("Loading the best model from tigris bucket")
+                self.tigris.sync_file_from_tigris(self.config['prediction_pipeline_config']["bucket_name"],
+                                                  self.config['prediction_pipeline_config']["model_name"],
+                                                  predict_model_path)
+
+            logging.info("Exited the get_model_from_tigris method of PredictionPipeline class")
+            return best_model_path
+
+        except Exception as e:
+            raise CustomException(e, sys) from e
+
+    def prediction(self, best_model_path: str, image) -> float:
+        logging.info("Entered the prediction method of PredictionPipeline class")
+        try:
+            logging.info("Loading best model")
+            model = torch.load(best_model_path, map_location=DEVICE, weights_only=False)
+            model.eval()
+
+            logging.info("Load the image and preprocess it")
+            preprocess = transforms.Compose([
+                transforms.Resize(size=(self.img_size, self.img_size)),
+                transforms.Grayscale(3),
+                transforms.ToTensor(),
+                transforms.Normalize(self.config['data_transformation_config']['mean'],
+                                     self.config['data_transformation_config']['std'])
+            ])
+            image = preprocess(image)
+            image = image[:3]
+
+            logging.info("Convert the image to a PyTorch tensor and send it to the device")
+            image = image.unsqueeze(0).to(DEVICE)
+
+            logging.info("Make the prediction")
+            with torch.no_grad():
+                logits = model(image)
+                probs = torch.softmax(logits, dim=1)
+                pred_label = torch.argmax(probs, dim=1)
+
+            logging.info(f'Predicted label: {pred_label.item()}')
+            logging.info("Map the predicted label to the corresponding class name")
+            predicted_class_name = LABEL_NAME[pred_label.item()]
+            logging.info(f'Predicted class name: {predicted_class_name}')
+            logging.info("Exited the prediction method of PredictionPipeline class")
+            return predicted_class_name
+
+        except Exception as e:
+            raise CustomException(e, sys) from e
+
+    def run_pipeline(self, data):
+        logging.info("Entered the run_pipeline method of PredictionPipeline class")
+        try:
+            image = self.image_loader(data)
+            best_model_path = self.get_model_from_tigris()
+            predicted_class_name = self.prediction(best_model_path, image)
+            logging.info("Exited the run_pipeline method of PredictionPipeline class")
+            return predicted_class_name
+
+        except Exception as e:
+            raise CustomException(e, sys) from e

@@ -7,12 +7,12 @@ from torchvision import transforms as T
 from src.exception import CustomException
 from src.utils.main_utils import save_object
 from src.entity.config_entity import DataTransformationConfig
-from src.entity.artifact_entity import DataInjestionArtifacts
+from src.entity.artifact_entity import DataInjestionArtifacts, DataTransformationArtifacts
 
 class DataTransformation:
-    def __init__(self, data_tranformation_config, data_injection_artifacts: DataInjestionArtifacts):
-        self.data_transformation_config = data_tranformation_config
-        self.data_ingestion_artifact = data_injection_artifacts
+    def __init__(self, data_transformation_config: DataTransformationConfig, data_ingestion_artifacts: DataInjestionArtifacts):
+        self.data_transformation_config = data_transformation_config
+        self.data_ingestion_artifacts = data_ingestion_artifacts
         self.std = self.data_transformation_config.STD
         self.mean = self.data_transformation_config.MEAN
         self.img_size = self.data_transformation_config.IMG_SIZE
@@ -37,9 +37,76 @@ class DataTransformation:
 
         except Exception as e:
             raise CustomException(e, sys) from e
+        
+    def split_data(self, dataset, total_count):
+        try:
+            logging.info("Entered the split_data method of Data Transformation class")
+
+            train_count = int(self.train_ratio * total_count)
+            valid_count = int(self.valid_ratio * total_count)
+            test_count = total_count - train_count - valid_count
+
+            train_data, valid_data, test_data = torch.utils.data.random_split(
+                dataset,
+                (train_count, valid_count, test_count)
+            )
+
+            logging.info("Exited the split_data method of Data Transformation class")
+
+            return train_data, valid_data, test_data
+
+        except Exception as e:
+            raise CustomException(e, sys) from e
 
 
+    def initiate_data_transformation(self) -> DataTransformationArtifacts:
+        try:
+            logging.info("Entered the initiate_data_transformation method of Data transformation class")
 
+            dataset = datasets.ImageFolder(
+                self.data_ingestion_artifacts.dataset_path,
+                transform=self.get_transform_data()
+            )
+
+            total_count = len(dataset)
+            logging.info(f"Total number of records: {total_count}")
+
+            classes = len(os.listdir(self.data_ingestion_artifacts.dataset_path))
+            logging.info(f"Total number of classes: {classes}")
+
+            train_dataset, valid_dataset, test_dataset = self.split_data(dataset, total_count)
+            logging.info("Split dataset into train, valid and test")
+
+            save_object(
+                self.data_transformation_config.TRAIN_TRANSFORM_OBJECT_FILE_PATH,
+                train_dataset
+            )
+            save_object(
+                self.data_transformation_config.VALID_TRANSFORM_OBJECT_FILE_PATH,
+                valid_dataset
+            )
+            save_object(
+                self.data_transformation_config.TEST_TRANSFORM_OBJECT_FILE_PATH,
+                test_dataset
+            )
+
+            logging.info("Saved the train, valid and test transformed object")
+
+            data_transformation_artifact = DataTransformationArtifacts(
+                train_transformed_object=self.data_transformation_config.TRAIN_TRANSFORM_OBJECT_FILE_PATH,
+                valid_transformed_object=self.data_transformation_config.VALID_TRANSFORM_OBJECT_FILE_PATH,
+                test_transformed_object=self.data_transformation_config.TEST_TRANSFORM_OBJECT_FILE_PATH,
+                classes=classes
+            )
+
+            logging.info(f"Data transformation artifact: {data_transformation_artifact}")
+
+            logging.info("Exited the initiate_data_transformation method of Data transformation class")
+
+            return data_transformation_artifact
+
+        except Exception as e:
+            raise CustomException(e, sys) from e
 
 
 
